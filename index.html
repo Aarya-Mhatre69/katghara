@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#120d22">
+<meta name="description" content="Katghara: a courtroom mystery you play in the browser.">
+<title>KATGHARA — a courtroom mystery</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚖️</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,600;1,9..144,900&family=Rozha+One&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700;12..96,800&family=Kalam:wght@400;700&family=Special+Elite&family=Inter:wght@400;600;700;800&family=Space+Mono:wght@400;700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/polish.css">
+</head>
+<body>
+<div id="app">
+  <div id="viewport" aria-hidden="true">
+    <div id="shake"><div id="roll"><div id="world"></div></div></div>
+    <canvas id="weather"></canvas>
+    <div id="grade"></div>
+    <div id="rays"></div>
+    <div id="vignette"></div>
+    <div id="grain"></div>
+  </div>
+  <div class="bar-t"></div><div class="bar-b"></div>
+  <div id="wipe"></div>
+  <div id="flash"></div>
+
+  <header id="hud" hidden>
+    <div class="hud__id"><small id="hud-label"></small><b id="hud-when"></b></div>
+    <div id="hud-meters"></div>
+  </header>
+
+  <div id="captions" role="status" aria-live="polite"></div>
+  <div id="dialog" aria-live="polite" hidden></div>
+  <div id="panels"></div>
+  <div id="choices" class="choices" hidden></div>
+  <div id="stamp" role="status" hidden></div>
+  <div id="titlecard" role="status" hidden></div>
+  <div id="toasts" role="status"></div>
+
+  <section id="title">
+    <div class="t__top">कटघरा <i></i> <span class="t__cases"></span></div>
+    <h1 class="sr-only">KATGHARA, a courtroom mystery</h1>
+    <div class="t__low">
+      <div class="t__pitch">
+        <div class="hook" aria-live="polite"></div>
+        <p>You are Jolly Rane: rent overdue, one delivery boy to save.</p>
+      </div>
+      <div class="t__acts">
+        <button class="btn btn--big" id="btn-new">Take the case</button>
+        <button class="t__link" id="btn-continue" hidden>Continue</button>
+        <small id="found"></small>
+      </div>
+    </div>
+  </section>
+
+  <nav id="controls" aria-label="Game">
+    <div id="progress" aria-hidden="true"></div>
+    <button id="btn-file" title="Mystery board" aria-label="Mystery board">🧵</button>
+    <button id="btn-fast" title="Fast forward" aria-label="Fast forward" aria-pressed="false">×2</button>
+    <button id="btn-more" title="Sound and effects" aria-label="Sound and effects" aria-expanded="false">⚙</button>
+    <div id="more" hidden>
+    <button id="btn-voice" title="Character voices" aria-label="Character voices">🗣</button>
+    <button id="btn-fx" title="Cinematic effects" aria-label="Cinematic effects">✨</button>
+    <button id="btn-mute" title="Sound">🔊</button>
+    </div>
+    <button id="btn-home" title="Main menu">⌂</button>
+  </nav>
+</div>
+<noscript>This game needs JavaScript.</noscript>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

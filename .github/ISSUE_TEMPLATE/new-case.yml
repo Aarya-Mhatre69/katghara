@@ -1,0 +1,11 @@
+name: Case pitch
+description: Pitch a new case. Both sides must be partly guilty.
+labels: [new-case]
+body:
+  - type: textarea
+    id: pitch
+    attributes: { label: The one-line hook, description: "What does the city think happened, and what actually did?" }
+    validations: { required: true }
+  - type: textarea
+    id: twist
+    attributes: { label: The twist and the clue that unlocks it }

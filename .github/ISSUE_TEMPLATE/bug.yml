@@ -1,0 +1,14 @@
+name: Bug
+description: Something broke, looks wrong, or the story contradicts itself
+labels: [bug]
+body:
+  - type: dropdown
+    id: case
+    attributes: { label: Case, options: [Case 01 The 11:47 Tareekh, Case 02 Visarjan, Title screen or menus] }
+  - type: textarea
+    id: what
+    attributes: { label: What happened, description: "Which phase, what you clicked, what you expected." }
+    validations: { required: true }
+  - type: input
+    id: browser
+    attributes: { label: Browser and screen size }
