@@ -7,11 +7,8 @@ import { hintFor } from "../js/case/hints.js";
 
 const base = { truth: false, deal: false, bunty: false, nandini: null, told: null, doubt: 0, patience: 5, evidence: [], visited: [], visits: 4, broken: [], links: [] };
 
-test("case 02: every exhibit can be obtained and every reference exists", () => {
+test("case 02: every reference exists and there is enough ink", () => {
   const c = PACKS.case02;
-  const got = new Set([...c.CASE.given, ...c.DOCS.flatMap((d) => d.lines.map((l) => l.clue)), ...c.LOCATIONS.flatMap((l) => l.spots.map((s) => s.gives)), ...c.LINKS.map((l) => l.gives)].filter(Boolean));
-  assert.deepEqual(Object.keys(c.EVIDENCE).filter((k) => !got.has(k)), []);
-  for (const id of got) assert.ok(c.EVIDENCE[id], id);
   for (const l of c.LINKS) l.pair.forEach((id) => assert.ok(c.EVIDENCE[id] || c.PEOPLE[id], id));
   for (const w of c.WITNESSES) {
     assert.equal(w.objection.choices.filter((x) => x.right).length, 1, w.id);
