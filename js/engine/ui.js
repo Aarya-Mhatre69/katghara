@@ -266,11 +266,11 @@ export function closePanel() {
   $("#panels").innerHTML = "";
 }
 
-const exCard = (id, extra = "") => {
+const exCard = (id, present) => {
   const e = EVIDENCE[id];
-  return `<button class="ex ${extra}" data-id="${id}"><span class="ex__icon">${e.icon}</span><b>${e.name}</b><small>${e.desc}</small><i>${e.tag}</i></button>`;
+  const tag = present ? "button" : "div";
+  return `<${tag} class="ex" data-id="${id}"><span class="ex__icon">${e.icon}</span><b>${e.name}</b><small>${e.desc}</small><i>${e.tag}</i></${tag}>`;
 };
-export { exCard };
 
 export async function gain(id) {
   sfx.found();
@@ -285,17 +285,19 @@ export async function gain(id) {
 // The case file. With `present`, resolves to the chosen exhibit id (or null).
 export function caseFile({ present = false, title = "Case file" } = {}) {
   return new Promise((resolve) => {
-    const box = el("div", "drawer panel");
-    box.innerHTML = `<header><h3>${esc(title)}</h3><button class="btn btn--ghost" data-x>Close ✕</button></header>
-      <div class="ex-grid">${S.evidence.map((id) => exCard(id)).join("") || "<p>Nothing yet.</p>"}</div>`;
+    const box = el("dialog", "drawer panel game-overlay");
+    box.setAttribute("aria-labelledby", "drawer-title");
+    box.innerHTML = `<header><h3 id="drawer-title">${esc(title)}</h3><button class="btn btn--ghost" data-x autofocus>Close ✕</button></header>
+      <div class="ex-grid">${S.evidence.map((id) => exCard(id, present)).join("") || "<p>Nothing yet.</p>"}</div>`;
     $("#app").appendChild(box);
+    box.showModal();
     sfx.paper();
-    gsap.from(box, { yPercent: 8, opacity: 0, duration: 0.3 });
-    const done = (v) => { box.remove(); resolve(v); };
+    gsap.from(box, { opacity: 0, duration: 0.3 });
+    box.addEventListener("close", () => { box.remove(); resolve(box.returnValue || null); });
     box.addEventListener("click", (e) => {
-      if (e.target.closest("[data-x]")) return done(null);
-      const b = e.target.closest(".ex");
-      if (b && present) { sfx.click(); done(b.dataset.id); }
+      if (e.target.closest("[data-x]")) return box.close();
+      const b = e.target.closest("button.ex");
+      if (b) { sfx.click(); box.close(b.dataset.id); }
     });
   });
 }

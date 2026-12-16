@@ -104,6 +104,9 @@ button:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
 
 /* ---------- panels ---------- */
 .panel { position: absolute; z-index: 14; }
+.game-overlay { inset: 0; width: 100%; height: 100%; margin: 0; border: 0; max-width: none; max-height: none; color: inherit; }
+.game-overlay:not([open]) { display: none; }
+.game-overlay::backdrop { background: transparent; }
 .desk { inset: 76px 12px 66px; max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
 .desk__top { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
 .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -116,6 +119,7 @@ button:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
 .paper__stamp { position: absolute; right: 18px; top: 16px; transform: rotate(9deg); border: 3px solid #b3303c; color: #b3303c; font: 400 14px var(--display); padding: 4px 10px; border-radius: 6px; opacity: .8; }
 .line { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 7px 6px; font-size: clamp(14px, 1.7vw, 17px); line-height: 1.55; color: inherit; border-radius: 6px; }
 .line:hover { background: rgba(255,210,63,.22); }
+.line:focus-visible { outline-color: #221a2e; outline-offset: -2px; }
 .line span { background: linear-gradient(90deg, var(--hl, transparent) 0 0) left / 0 100% no-repeat; transition: background-size .35s ease-out; -webkit-box-decoration-break: clone; box-decoration-break: clone; padding: 1px 3px; }
 .line.hit span { --hl: #ffe25a; background-size: 100% 100%; font-weight: 700; }
 .line.miss span { --hl: #dcd2c0; background-size: 100% 100%; color: #776d7d; }
@@ -155,6 +159,8 @@ button.ex:hover { transform: translateY(-4px) rotate(-.8deg); border-color: var(
 .hotspot { position: absolute; pointer-events: auto; background: none; border: 0; width: 0; height: 0; }
 .hotspot i { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; border-radius: 50%; border: 3px solid var(--yellow); background: rgba(255,210,63,.2); animation: ping 1.4s ease-in-out infinite; }
 .hotspot.seen i { border-color: var(--dim); background: rgba(18,13,34,.6); animation: none; }
+.hotspot:focus-visible { outline: none; }
+.hotspot:focus-visible i { outline: 3px solid var(--cyan); outline-offset: 2px; }
 @keyframes ping { 50% { transform: scale(1.22); box-shadow: 0 0 0 10px rgba(255,210,63,0); } 0% { box-shadow: 0 0 0 0 rgba(255,210,63,.6); } }
 .hotspot span { position: absolute; top: 28px; left: 0; transform: translateX(-50%); white-space: nowrap; background: var(--hud); border: 2px solid var(--line); border-radius: 8px; padding: 4px 10px; font-size: 12px; font-weight: 700; }
 .leave { position: absolute; left: 12px; bottom: 12px; pointer-events: auto; }

@@ -10,11 +10,12 @@ const tilt = (i) => ((i * 47) % 9) - 4;
 export function openBoard() {
   if (document.querySelector(".mboard")) return;
   S.links ||= [];
-  const box = document.createElement("div");
-  box.className = "mboard panel";
+  const box = document.createElement("dialog");
+  box.className = "mboard panel game-overlay";
+  box.setAttribute("aria-labelledby", "mboard-title");
   box.innerHTML = `<header>
-      <div><h3>The Mystery Board</h3><p>Tap one pin, then another. If they truly belong together, the thread holds.</p></div>
-      <span class="mboard__count"></span><button class="btn btn--ghost" data-x>Close ✕</button>
+      <div><h3 id="mboard-title">The Mystery Board</h3><p>Choose one pin, then another. Use arrow keys to move between pins.</p></div>
+      <span class="mboard__count"></span><button class="btn btn--ghost" data-x autofocus>Close ✕</button>
     </header>
     <div class="mboard__scroll"><div class="mboard__cork">
       <svg class="mboard__threads"></svg>
@@ -33,6 +34,7 @@ export function openBoard() {
     const b = document.createElement("button");
     b.className = `pin ${person ? "pin--person" : `pin--clue pin--${e.tag}`}`;
     b.dataset.id = id;
+    b.setAttribute("aria-pressed", String(id === picked));
     b.style.rotate = `${tilt(i)}deg`;
     b.innerHTML = person ? `<span class="pin__mug"></span><b>${e.name}</b>` : `<span class="pin__icon">${e.icon}</span><b>${e.name}</b>`;
     if (person) b.querySelector(".pin__mug").appendChild(portrait(id));
@@ -55,9 +57,11 @@ export function openBoard() {
   };
 
   const render = () => {
+    const focused = document.activeElement?.closest(".pin")?.dataset.id;
     const people = q(".mboard__people"), clues = q(".mboard__clues");
     people.replaceChildren(...Object.keys(PEOPLE).map((id, i) => card(id, i, true)));
     clues.replaceChildren(...S.evidence.map((id, i) => card(id, i + 3)));
+    if (focused) q(`.pin[data-id="${CSS.escape(focused)}"]`)?.focus();
     const done = LINKS.filter((l) => S.links.includes(l.id));
     q(".mboard__notes").innerHTML = done.map((l, i) => `<div class="sticky" style="rotate:${tilt(i + 2) / 2}deg"><small>${EVIDENCE[l.pair[0]]?.icon ?? "👤"} ＋ ${EVIDENCE[l.pair[1]]?.icon ?? "👤"}</small>${l.text}</div>`).join("")
       || `<div class="sticky sticky--empty">No threads yet. Start with what the body says.</div>`;
@@ -67,14 +71,17 @@ export function openBoard() {
 
   // The one deduction that opens a door nobody wanted opened.
   const reveal = (link) => {
-    const r = document.createElement("div");
-    r.className = "reveal";
-    r.innerHTML = `<div class="reveal__page">${link.reveal}</div><button class="btn btn--red">${link.button}</button>`;
+    const r = document.createElement("dialog");
+    r.className = "reveal game-overlay";
+    r.setAttribute("aria-label", "New deduction");
+    r.innerHTML = `<div class="reveal__page">${link.reveal}</div><button class="btn btn--red" autofocus>${link.button}</button>`;
     box.appendChild(r);
+    r.showModal();
     sfx.thunder?.();
     gsap.from(r.querySelector(".reveal__page"), { y: 80, rotation: -8, opacity: 0, duration: 0.8, ease: "expo.out" });
     gsap.from(r.querySelectorAll("p"), { opacity: 0, stagger: 0.7, delay: 0.5 });
-    r.querySelector("button").addEventListener("click", () => { r.remove(); render(); });
+    r.querySelector("button").addEventListener("click", () => r.close());
+    r.addEventListener("close", () => r.remove());
   };
 
   const tie = (a, b) => {
@@ -98,9 +105,23 @@ export function openBoard() {
     if (fresh && link.reveal) reveal(link);
   };
 
-  const close = () => { window.removeEventListener("resize", threads); box.remove(); };
+  const repaintPins = () => box.querySelectorAll(".pin").forEach((n) => {
+    const selected = n.dataset.id === picked;
+    n.classList.toggle("on", selected);
+    n.setAttribute("aria-pressed", String(selected));
+  });
+  box.addEventListener("close", () => { window.removeEventListener("resize", threads); box.remove(); });
+  box.addEventListener("keydown", (e) => {
+    const pin = e.target.closest(".pin");
+    const direction = ["ArrowLeft", "ArrowUp"].includes(e.key) ? -1
+      : ["ArrowRight", "ArrowDown"].includes(e.key) ? 1 : 0;
+    if (!direction || !pin || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    const pins = [...box.querySelectorAll(".pin")];
+    pins[(pins.indexOf(pin) + direction + pins.length) % pins.length].focus();
+  });
   box.addEventListener("click", (e) => {
-    if (e.target.closest("[data-x]")) return close();
+    if (e.target.closest("[data-x]")) return box.close();
     const pin = e.target.closest(".pin");
     if (!pin) return;
     const id = pin.dataset.id;
@@ -108,17 +129,18 @@ export function openBoard() {
     if (picked && picked !== id) {
       const a = picked;
       picked = null;
-      box.querySelectorAll(".pin.on").forEach((n) => n.classList.remove("on"));
+      repaintPins();
       return tie(a, id);
     }
     picked = picked === id ? null : id;
-    box.querySelectorAll(".pin").forEach((n) => n.classList.toggle("on", n.dataset.id === picked));
+    repaintPins();
     lens.textContent = picked ? (PEOPLE[id]?.note ?? EVIDENCE[id].desc) : "Pick a pin to study it.";
   });
   window.addEventListener("resize", threads);
   render();
-  setTimeout(threads, 420);
-  gsap.from(box, { opacity: 0, scale: 1.06, duration: 0.3 });
+  box.showModal();
+  setTimeout(() => { if (box.open) threads(); }, 420);
+  gsap.from(box, { opacity: 0, duration: 0.3 });
   sfx.paper();
   if (!has("fir")) lens.textContent = "Nothing from the chargesheet yet.";
 }
