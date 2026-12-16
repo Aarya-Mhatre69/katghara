@@ -1,4 +1,4 @@
-import { LINKS } from "../js/case/links.js";
+import { PACKS } from "../js/case/current.js";
 // node --test tests/
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -7,15 +7,39 @@ import { odds, endingFor, availableTheories, score } from "../js/case/rules.js";
 
 const base = { truth: false, deal: false, bunty: false, nandini: null, doubt: 0, patience: 5, evidence: [] };
 const fileClues = DOCS.flatMap((d) => d.lines.map((l) => l.clue).filter(Boolean));
-const spotClues = LOCATIONS.flatMap((l) => (l.spots || []).map((s) => s.gives).filter(Boolean));
-const given = ["fir", "pm", "panchnama", "stmt", "voicenote"];
-const obtainable = new Set([...given, ...fileClues, ...spotClues, "fall"]);
+const given = CASE.given;
 
-test("every exhibit can be obtained, and every reference exists", () => {
-  // the mystery board hands out evidence too
-  for (const l of LINKS) if (l.gives) obtainable.add(l.gives);
-  assert.deepEqual(Object.keys(EVIDENCE).filter((k) => !obtainable.has(k)), []);
-  for (const id of obtainable) assert.ok(EVIDENCE[id], id);
+for (const [id, pack] of Object.entries(PACKS)) {
+  test(`${id}: every exhibit has a reachable source`, () => {
+    const found = new Set(pack.CASE.given);
+    for (const doc of pack.DOCS) {
+      for (const line of doc.lines) if (line.clue) found.add(line.clue);
+    }
+
+    // A reward can unlock another location or link, but cannot unlock itself.
+    let before;
+    do {
+      before = found.size;
+      for (const loc of pack.LOCATIONS) {
+        if (loc.needs && !loc.needs.some((key) => found.has(key))) continue;
+        // callRiya in investigate.js grants this outside the hotspot data.
+        if (id === "case01" && loc.call && loc.id === "daughter") found.add("fall");
+        for (const spot of loc.spots || []) if (spot.gives) found.add(spot.gives);
+      }
+      for (const link of pack.LINKS) {
+        if (link.gives && link.pair.every((key) => found.has(key) || pack.PEOPLE[key])) {
+          found.add(link.gives);
+        }
+      }
+    } while (found.size !== before);
+
+    const missing = Object.keys(pack.EVIDENCE).filter((key) => !found.has(key));
+    assert.deepEqual(missing, [], `${id}: unreachable exhibits: ${missing.join(", ")}`);
+    for (const key of found) assert.ok(pack.EVIDENCE[key], `${id}: unknown exhibit ${key}`);
+  });
+}
+
+test("case 01: every witness and theory reference exists", () => {
   for (const w of WITNESSES) for (const s of w.statements) for (const id of s.breaks || []) assert.ok(EVIDENCE[id], id);
   for (const t of Object.values(THEORIES)) for (const id of Object.keys(t.support)) assert.ok(EVIDENCE[id], id);
 });
