@@ -9,6 +9,7 @@ export class Camera {
     this.roll = roll;
     this.world = world;
     this.s = { x: 800, y: 450, ...REST };
+    this.effectsEnabled = true;
     this.touched = false; // a scripted shot the auto-director should respect
     this.listeners = new Set();
     this.apply = this.apply.bind(this);
@@ -30,7 +31,8 @@ export class Camera {
 
   apply() {
     const { S, tx, ty } = this.metrics();
-    const { r, rx, ry, z } = this.s;
+    const { z } = this.s;
+    const { r, rx, ry } = this.effectsEnabled ? this.s : REST;
     this.world.style.transform = `translate(${tx}px, ${ty}px) scale(${S})`;
     const cover = 1 + (Math.abs(rx) + Math.abs(ry)) * 0.011 + Math.abs(r) * 0.016;
     this.roll.style.transform = `perspective(1500px) rotateX(${rx}deg) rotateY(${ry}deg) rotate(${r}deg) scale(${cover})`;
@@ -80,7 +82,19 @@ export class Camera {
     return gsap.to(this.s, { z: this.s.z * (1 + amount), ry: this.s.ry * 0.5, duration: dur, ease: "sine.out", onUpdate: this.apply });
   }
 
+  setEffectsEnabled(enabled) {
+    if (this.effectsEnabled === enabled) return;
+    this.effectsEnabled = enabled;
+    if (!enabled) {
+      const el = this.roll.parentElement;
+      gsap.killTweensOf(el);
+      gsap.set(el, { clearProps: "transform" });
+    }
+    this.apply();
+  }
+
   shake(strength = 12, dur = 0.4) {
+    if (!this.effectsEnabled) return;
     const el = this.roll.parentElement;
     return gsap.fromTo(el, { x: 0, y: 0 }, {
       duration: dur, ease: "none",
