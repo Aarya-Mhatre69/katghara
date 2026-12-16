@@ -117,7 +117,17 @@ ui.$("#btn-mute").addEventListener("click", (e) => {
 });
 ui.$("#btn-voice").classList.toggle("off", !voice.on);
 ui.$("#btn-voice").addEventListener("click", (e) => { e.currentTarget.classList.toggle("off", !voice.toggle()); });
-ui.$("#btn-fx").addEventListener("click", (e) => { e.currentTarget.classList.toggle("off", document.body.classList.toggle("no-fx")); });
+const effectsButton = ui.$("#btn-fx");
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+function setEffectsEnabled(enabled) {
+  st.setEffectsEnabled(enabled);
+  effectsButton.classList.toggle("off", !enabled);
+  effectsButton.setAttribute("aria-pressed", String(enabled));
+}
+
+setEffectsEnabled(!reducedMotion.matches);
+reducedMotion.addEventListener("change", (e) => setEffectsEnabled(!e.matches));
+effectsButton.addEventListener("click", () => setEffectsEnabled(effectsButton.getAttribute("aria-pressed") !== "true"));
 ui.$("#btn-more").addEventListener("click", (e) => {
   const more = ui.$("#more");
   more.hidden = !more.hidden;

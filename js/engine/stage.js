@@ -86,12 +86,23 @@ export class Stage {
     this.cam.touched = false;
   }
 
+  setEffectsEnabled(enabled) {
+    document.body.classList.toggle("no-fx", !enabled);
+    this.cam.setEffectsEnabled(enabled);
+    if (!enabled) {
+      gsap.killTweensOf("#wipe");
+      gsap.set("#wipe", { clearProps: "transform" });
+    }
+  }
+
   scene(name, { weather = null, rain = false, music } = {}) {
     Object.values(this.actors).forEach((a) => { a.stopTalk(); gsap.killTweensOf(a.el.querySelectorAll("*")); });
     this.actors = {};
     const rim = `<filter id="rim" x="-30%" y="-15%" width="160%" height="130%" color-interpolation-filters="sRGB"><feOffset in="SourceAlpha" dx="-6" dy="4" result="o"/><feComposite in="SourceAlpha" in2="o" operator="out" result="edge"/><feFlood flood-color="${RIM[name]}" flood-opacity=".85"/><feComposite in2="edge" operator="in" result="light"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="light"/></feMerge></filter>`;
     this.world.innerHTML = `<svg viewBox="0 0 1600 900" width="1600" height="900" overflow="visible"><defs>${rim}</defs>${SETS[name]()}<g class="people"></g><g class="front"></g></svg>`;
-    gsap.fromTo("#wipe", { xPercent: 0 }, { xPercent: 112, duration: 0.55, ease: "power3.inOut" });
+    if (this.cam.effectsEnabled) {
+      gsap.fromTo("#wipe", { xPercent: 0 }, { xPercent: 112, duration: 0.55, ease: "power3.inOut" });
+    }
     this.world.querySelectorAll(".blades").forEach((b) => gsap.to(b, { scaleX: -1, svgOrigin: `${b.dataset.x} 46`, duration: 0.3, yoyo: true, repeat: -1, ease: "sine.inOut" }));
     this.name = name;
     this.weather.set(weather);
