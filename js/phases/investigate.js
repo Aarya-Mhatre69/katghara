@@ -121,6 +121,7 @@ async function visit(st, loc) {
       const b = e.target.closest(".hotspot");
       if (!b || busy) return;
       busy = true;
+      const returnFocus = b.matches(":focus-visible");
       layer.hidden = true;
       const spot = loc.spots.find((s) => s.id === b.dataset.id);
       sfx.pop();
@@ -137,6 +138,7 @@ async function visit(st, loc) {
       b.classList.add("seen");
       await st.cam.to({ x: 800, y: 470, z: 1 }, 0.6);
       layer.hidden = false;
+      if (returnFocus) b.focus();
       hunt.update();
       busy = false;
     });

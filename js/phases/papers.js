@@ -56,14 +56,19 @@ export async function papers(st) {
       const key = `${doc}:${line.dataset.i}`;
       if (S.marked.includes(key)) return;
       if (S.ink <= 0) return note("Jolly: The highlighter is dead. Like my credit at Gopal’s.", "bad");
+      const returnFocus = line.matches(":focus-visible");
       S.ink--;
       S.marked.push(key);
       sfx.marker();
-      if (!l.clue) { note(`Jolly: ${l.miss || "Nothing there. Just police English."}`, "bad"); return render(); }
+      if (l.clue) {
+        render();
+        if (give(l.clue)) await ui.gain(l.clue);
+        note("Jolly: Now THAT is interesting.", "good");
+      } else note(`Jolly: ${l.miss || "Nothing there. Just police English."}`, "bad");
       render();
-      if (give(l.clue)) await ui.gain(l.clue);
-      note("Jolly: Now THAT is interesting.", "good");
-      render();
+      if (returnFocus && doc === d.id && document.activeElement === document.body) {
+        p.querySelector(`.line[data-i="${line.dataset.i}"]`)?.focus();
+      }
     });
   });
   ui.closePanel();
