@@ -235,6 +235,25 @@ export const hints = {
     ink: "Something was hiding under that watch.",
     watch: "Read how the watch was fastened.",
   },
+  trial: {
+    rupa: [
+      "Meow. I know my humans by their hands. What would she recognise without seeing a face?",
+      "A thing you wear every day gets used to you. Look for the wear.",
+      "If you packed for one night, what would still be on your bedside table?",
+      "Forget what she says she wants. What did she ask for in writing?",
+    ],
+    bhola: [
+      "A splash is a sound. What would prove the rest of his story?",
+      "He remembers the festival. Who else kept time that night?",
+      "Two claims in one breath, lawyer. When did the boy leave, and did he get paid?",
+      "Even I leave paw prints in wet cement. What marks would an accident leave?",
+    ],
+    doctor: [
+      "Did she examine the man’s name, or did someone hand it to her?",
+      "Can be, she says. Where did she actually find the damage?",
+      "A creek is a place. What would tell her how he died?",
+    ],
+  },
   places: {
     tattoo: "Her mother keeps photographs. Go to their room.",
     stitches: "A split forehead needs stitches. Who was open all night?",

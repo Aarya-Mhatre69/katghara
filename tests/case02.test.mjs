@@ -31,3 +31,25 @@ test("case 02: a good case wins, a bare one does not, every outcome has an endin
   for (const phase of ["prologue", "papers", "meeting", "investigate", "confront", "trial", "closing"]) assert.ok(hintFor({ ...base, phase }).length > 3, phase);
   useCase("case01");
 });
+
+test("case 02: Billu nudges each disputed statement only when proof is available", (t) => {
+  useCase("case02");
+  t.after(() => useCase("case01"));
+  const trial = { ...base, phase: "trial" };
+  const seen = new Set();
+  for (const w of PACKS.case02.WITNESSES) {
+    for (const [statement, line] of w.statements.entries()) {
+      if (!line.breaks) continue;
+      const ctx = { witness: w.id, statement };
+      const hint = PACKS.case02.hints.trial[w.id][statement];
+      assert.ok(hint && !seen.has(hint), w.id + ":" + statement);
+      seen.add(hint);
+      assert.notEqual(hintFor(trial, ctx), hint);
+      for (const proof of line.breaks) {
+        const ready = { ...trial, evidence: [proof] };
+        assert.equal(hintFor(ready, ctx), hint);
+        assert.notEqual(hintFor({ ...ready, broken: [`${w.id}:${statement}`] }, ctx), hint);
+      }
+    }
+  }
+});
