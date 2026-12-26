@@ -66,6 +66,8 @@ export function hintFor(state, ctx = {}) {
       if (!s.breaks) return "Nothing sticks to this line. Move along.";
       const id = s.breaks.find(has);
       if (!id) return "This line is a lie, but you never found what breaks it.";
+      const nudge = own?.trial?.[w.id]?.[ctx.statement];
+      if (nudge) return nudge;
       return `This line smells. Something tagged “${EVIDENCE[id].tag}” in your file disagrees. Think ${EVIDENCE[id].icon}`;
     }
     case "closing": {
